@@ -125,7 +125,7 @@ func companyMenu(c *company.Company) {
 				MonthlySalary: salary,
 			}
 
-			if err := c.AddEmployee(employee); err != nil {
+			if err := c.AddEmployee(id, employee); err != nil {
 				fmt.Println("Error:", err)
 			} else {
 				fmt.Println("Employee added")
@@ -165,7 +165,7 @@ func companyMenu(c *company.Company) {
 				HoursWorked: hours,
 			}
 
-			if err := c.AddEmployee(employee); err != nil {
+			if err := c.AddEmployee(id, employee); err != nil {
 				fmt.Println("Error:", err)
 			} else {
 				fmt.Println("Employee added !")
