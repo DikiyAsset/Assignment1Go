@@ -4,7 +4,7 @@
 
 This project is a console-based application written in Go. It demonstrates basic Go programming concepts, including structures, methods, interfaces, maps, error handling, and packages.
 
-The application have four main sections:
+The application has four main sections:
 - Library Management System
 - Shapes and Interfaces
 - Company Employee Management
@@ -46,10 +46,19 @@ Assignment1Go/
 - Check duplicate employee IDs.
 
 ### Shapes
-Not ready yet
+- Calculate the area of different shapes.
+- Calculate the perimeter of different shapes.
+- Implement a common Shape interface.
+- Support Rectangle, Circle, Square, and Triangle.
+- Use Heron's formula to calculate triangle area.
 
 ### Bank
-Not ready yet
+- Create a bank account.
+- Deposit money.
+- Withdraw money.
+- Check account balance.
+- Display transaction history.
+- Validate transactions and handle errors.
 
 ## Requirements
 
@@ -57,8 +66,8 @@ Not ready yet
 
 ## How to Run
 
-1. download the project.
-2. Open project in a terminal.
+1. Download or clone the project.
+2. Open the project folder in a terminal.
 3. Run the application:
 
 ```bash
