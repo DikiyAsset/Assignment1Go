@@ -7,8 +7,10 @@ import (
 	"strconv"
 	"strings"
 
+	"assignment1/bank"
 	"assignment1/company"
 	"assignment1/library"
+	"assignment1/shapes"
 )
 
 var scanner = bufio.NewScanner(os.Stdin)
@@ -19,6 +21,19 @@ func readInput(message string) string {
 		return strings.TrimSpace(scanner.Text())
 	}
 	return ""
+}
+
+func readNumber(message string) float64 {
+	for {
+		value := readInput(message)
+		number, err := strconv.ParseFloat(value, 64)
+
+		if err == nil {
+			return number
+		}
+
+		fmt.Println("Invalid number. Try again.")
+	}
 }
 
 func libraryMenu(lib *library.Library) {
@@ -45,18 +60,18 @@ func libraryMenu(lib *library.Library) {
 			})
 
 			if err != nil {
-				fmt.Println("Error ", err)
+				fmt.Println("Error:", err)
 			} else {
 				fmt.Println("Book added!")
 			}
 
 		case "2":
-			id := readInput("Enter Book ID  ")
+			id := readInput("Enter Book ID: ")
 
 			if err := lib.BorrowBook(id); err != nil {
-				fmt.Println("Error ", err)
+				fmt.Println("Error:", err)
 			} else {
-				fmt.Println("Book borrowed nice!")
+				fmt.Println("Book borrowed!")
 			}
 
 		case "3":
@@ -84,7 +99,7 @@ func libraryMenu(lib *library.Library) {
 			return
 
 		default:
-			fmt.Println("Invalid")
+			fmt.Println("Invalid option")
 		}
 	}
 }
@@ -101,7 +116,7 @@ func companyMenu(c *company.Company) {
 
 		switch choice {
 		case "1":
-			idText := readInput("Employee ID ")
+			idText := readInput("Employee ID: ")
 			id, err := strconv.ParseUint(idText, 10, 64)
 
 			if err != nil {
@@ -110,14 +125,7 @@ func companyMenu(c *company.Company) {
 			}
 
 			name := readInput("Name: ")
-
-			salaryText := readInput("Month Salary: ")
-			salary, err := strconv.ParseFloat(salaryText, 64)
-
-			if err != nil {
-				fmt.Println("Invalid salary")
-				continue
-			}
+			salary := readNumber("Monthly Salary: ")
 
 			employee := company.FullTimeEmployee{
 				ID:            id,
@@ -128,7 +136,7 @@ func companyMenu(c *company.Company) {
 			if err := c.AddEmployee(id, employee); err != nil {
 				fmt.Println("Error:", err)
 			} else {
-				fmt.Println("Employee added")
+				fmt.Println("Employee added!")
 			}
 
 		case "2":
@@ -136,27 +144,13 @@ func companyMenu(c *company.Company) {
 			id, err := strconv.ParseUint(idText, 10, 64)
 
 			if err != nil {
-				fmt.Println("wrong ID")
+				fmt.Println("Wrong ID")
 				continue
 			}
 
 			name := readInput("Employee Name: ")
-
-			rateText := readInput("Hour Rate: ")
-			rate, err := strconv.ParseFloat(rateText, 64)
-
-			if err != nil {
-				fmt.Println("Invalid hour rate!")
-				continue
-			}
-
-			hoursText := readInput("Hours Worked: ")
-			hours, err := strconv.ParseFloat(hoursText, 64)
-
-			if err != nil {
-				fmt.Println("Invalid hours!")
-				continue
-			}
+			rate := readNumber("Hour Rate: ")
+			hours := readNumber("Hours Worked: ")
 
 			employee := company.PartTimeEmployee{
 				ID:          id,
@@ -168,7 +162,7 @@ func companyMenu(c *company.Company) {
 			if err := c.AddEmployee(id, employee); err != nil {
 				fmt.Println("Error:", err)
 			} else {
-				fmt.Println("Employee added !")
+				fmt.Println("Employee added!")
 			}
 
 		case "3":
@@ -183,9 +177,147 @@ func companyMenu(c *company.Company) {
 	}
 }
 
+func bankMenu(b **bank.BankAccount) {
+	for {
+		fmt.Println("\n===== Bank =====")
+		fmt.Println("1. Create Account")
+		fmt.Println("2. Deposit")
+		fmt.Println("3. Withdraw")
+		fmt.Println("4. Check Balance")
+		fmt.Println("5. List Transactions")
+		fmt.Println("0. Back")
+
+		choice := readInput("Choose option: ")
+
+		switch choice {
+		case "1":
+			number := readInput("Account Number: ")
+			name := readInput("Holder Name: ")
+			balance := readNumber("Initial Balance: ")
+
+			if balance < 0 {
+				fmt.Println("Balance cannot be negative")
+				continue
+			}
+
+			*b = bank.NewBankAccount(number, name, balance)
+			fmt.Println("Account created!")
+
+		case "2":
+			if *b == nil {
+				fmt.Println("Create an account first.")
+				continue
+			}
+
+			amount := readNumber("Deposit amount: ")
+
+			if err := (*b).Deposit(amount); err != nil {
+				fmt.Println("Error:", err)
+			} else {
+				fmt.Println("Deposit successful!")
+			}
+
+		case "3":
+			if *b == nil {
+				fmt.Println("Create an account first.")
+				continue
+			}
+
+			amount := readNumber("Withdraw amount: ")
+
+			if err := (*b).Withdraw(amount); err != nil {
+				fmt.Println("Error:", err)
+			} else {
+				fmt.Println("Withdrawal successful!")
+			}
+
+		case "4":
+			if *b == nil {
+				fmt.Println("Create an account first.")
+				continue
+			}
+
+			fmt.Printf("Current balance: %.2f\n", (*b).GetBalance())
+
+		case "5":
+			if *b == nil {
+				fmt.Println("Create an account first.")
+				continue
+			}
+
+			(*b).ListTransactions()
+
+		case "0":
+			return
+
+		default:
+			fmt.Println("Invalid option")
+		}
+	}
+}
+
+func shapesMenu() {
+	for {
+		fmt.Println("\n===== Shapes =====")
+		fmt.Println("1. Rectangle")
+		fmt.Println("2. Circle")
+		fmt.Println("3. Square")
+		fmt.Println("4. Triangle")
+		fmt.Println("0. Back")
+
+		choice := readInput("Choose shape: ")
+
+		var shape shapes.Shape
+
+		switch choice {
+		case "1":
+			width := readNumber("Width: ")
+			height := readNumber("Height: ")
+			shape = shapes.Rectangle{Width: width, Height: height}
+
+		case "2":
+			radius := readNumber("Radius: ")
+			shape = shapes.Circle{Radius: radius}
+
+		case "3":
+			side := readNumber("Side: ")
+			shape = shapes.Square{Side: side}
+
+		case "4":
+			a := readNumber("Side A: ")
+			b := readNumber("Side B: ")
+			c := readNumber("Side C: ")
+
+			if a <= 0 || b <= 0 || c <= 0 ||
+				a+b <= c || a+c <= b || b+c <= a {
+				fmt.Println("Invalid triangle sides.")
+				continue
+			}
+
+			shape = shapes.Triangle{
+				SideA: a,
+				SideB: b,
+				SideC: c,
+			}
+
+		case "0":
+			return
+
+		default:
+			fmt.Println("Invalid option")
+			continue
+		}
+
+		fmt.Printf("Shape: %T\n", shape)
+		fmt.Printf("Area: %.2f\n", shape.Area())
+		fmt.Printf("Perimeter: %.2f\n", shape.Perimeter())
+	}
+}
+
 func main() {
 	lib := library.NewLibrary()
 	comp := company.NewCompany()
+	var account *bank.BankAccount
 
 	for {
 		fmt.Println("\n========== Dikiy ==========")
@@ -202,13 +334,13 @@ func main() {
 			libraryMenu(lib)
 
 		case "2":
-			fmt.Println("Not ready yet.")
+			shapesMenu()
 
 		case "3":
 			companyMenu(comp)
 
 		case "4":
-			fmt.Println("Not ready yet.")
+			bankMenu(&account)
 
 		case "0":
 			fmt.Println("Goodbye!")
